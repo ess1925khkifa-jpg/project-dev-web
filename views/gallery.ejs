@@ -1,0 +1,54 @@
+<%- include('partials/header', { title: 'Galerie' }) %>
+
+<div class="gallery-page">
+  <div class="gallery-header">
+    <h1>Galerie</h1>
+    <p>Toutes les œuvres de nos étudiants</p>
+  </div>
+
+  <div class="gallery-filters">
+    <form method="GET" action="/gallery" class="search-bar">
+      <input type="text" name="search" value="<%= search %>" placeholder="Rechercher une œuvre...">
+      <button type="submit">🔍</button>
+    </form>
+    <div class="cat-tabs">
+      <% categories.forEach(cat => { %>
+        <a href="/gallery?category=<%= cat %>" class="cat-tab <%= cat === currentCategory ? 'active' : '' %>"><%= cat %></a>
+      <% }) %>
+    </div>
+  </div>
+
+  <% if (artworks.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon">🎨</div>
+      <p>Aucune œuvre trouvée.</p>
+    </div>
+  <% } else { %>
+    <div class="masonry-grid">
+      <% artworks.forEach(art => { %>
+        <div class="art-card" onclick="window.location='/gallery/<%= art._id %>'">
+          <div class="art-img-wrap">
+            <img src="<%= art.image %>" alt="<%= art.title %>" loading="lazy">
+            <div class="art-overlay">
+              <span class="art-cat"><%= art.category %></span>
+              <span class="art-likes">♥ <%= art.likes.length %></span>
+            </div>
+          </div>
+          <div class="art-info">
+            <h3><%= art.title %></h3>
+            <a href="/profile/<%= art.artist._id %>" class="art-artist" onclick="event.stopPropagation()">
+              <% if (art.artist.avatar) { %>
+                <img src="<%= art.artist.avatar %>" alt="<%= art.artist.name %>">
+              <% } else { %>
+                <span class="mini-avatar"><%= art.artist.name.charAt(0).toUpperCase() %></span>
+              <% } %>
+              <span><%= art.artist.name %></span>
+            </a>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

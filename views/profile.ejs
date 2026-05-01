@@ -1,0 +1,76 @@
+<%- include('partials/header', { title: profileUser.name }) %>
+
+<div class="profile-page">
+  <div class="profile-hero" style="background: var(--profile-grad);">
+    <div class="profile-hero-inner">
+      <div class="profile-avatar-wrap">
+        <% if (profileUser.avatar) { %>
+          <img src="<%= profileUser.avatar %>" class="profile-avatar" alt="<%= profileUser.name %>">
+        <% } else { %>
+          <div class="profile-avatar-big"><%= profileUser.name.charAt(0).toUpperCase() %></div>
+        <% } %>
+      </div>
+      <div class="profile-info">
+        <h1><%= profileUser.name %></h1>
+        <% if (profileUser.specialty) { %>
+          <span class="profile-specialty"><%= profileUser.specialty %></span>
+        <% } %>
+        <% if (profileUser.bio) { %>
+          <p class="profile-bio"><%= profileUser.bio %></p>
+        <% } %>
+        <div class="profile-stats">
+          <div class="stat"><strong><%= artworks.length %></strong><span>Œuvres</span></div>
+          <div class="stat"><strong><%= artworks.reduce((sum, a) => sum + a.likes.length, 0) %></strong><span>Likes</span></div>
+          <div class="stat"><strong><%= artworks.reduce((sum, a) => sum + a.views, 0) %></strong><span>Vues</span></div>
+        </div>
+        <div class="profile-socials">
+          <% if (profileUser.socialLinks.instagram) { %>
+            <a href="https://instagram.com/<%= profileUser.socialLinks.instagram %>" target="_blank" class="social-btn">Instagram</a>
+          <% } %>
+          <% if (profileUser.socialLinks.twitter) { %>
+            <a href="https://twitter.com/<%= profileUser.socialLinks.twitter %>" target="_blank" class="social-btn">Twitter</a>
+          <% } %>
+          <% if (profileUser.socialLinks.website) { %>
+            <a href="<%= profileUser.socialLinks.website %>" target="_blank" class="social-btn">Site web</a>
+          <% } %>
+        </div>
+        <% if (isOwner) { %>
+          <a href="/profile/settings/edit" class="btn-settings">⚙ Modifier le profil</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="profile-works">
+    <h2>Œuvres de <%= profileUser.name %></h2>
+    <% if (artworks.length === 0) { %>
+      <div class="empty-state">
+        <div class="empty-icon">🎨</div>
+        <p>Aucune œuvre publiée.</p>
+        <% if (isOwner) { %>
+          <a href="/gallery/upload" class="btn-primary">Publier ma première œuvre</a>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div class="masonry-grid">
+        <% artworks.forEach(art => { %>
+          <div class="art-card" onclick="window.location='/gallery/<%= art._id %>'">
+            <div class="art-img-wrap">
+              <img src="<%= art.image %>" alt="<%= art.title %>" loading="lazy">
+              <div class="art-overlay">
+                <span class="art-cat"><%= art.category %></span>
+                <span class="art-likes">♥ <%= art.likes.length %></span>
+              </div>
+            </div>
+            <div class="art-info">
+              <h3><%= art.title %></h3>
+              <span class="art-date"><%= new Date(art.createdAt).toLocaleDateString('fr-FR') %></span>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

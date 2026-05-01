@@ -1,0 +1,66 @@
+<%- include('partials/header', { title: artwork.title }) %>
+
+<div class="artwork-page">
+  <div class="artwork-main">
+    <div class="artwork-img-wrap">
+      <img src="<%= artwork.image %>" alt="<%= artwork.title %>">
+    </div>
+    <div class="artwork-details">
+      <div class="artwork-meta-top">
+        <span class="artwork-cat"><%= artwork.category %></span>
+        <span class="artwork-views"><%= artwork.views %> vues</span>
+      </div>
+      <h1><%= artwork.title %></h1>
+      <% if (artwork.description) { %>
+        <p class="artwork-desc"><%= artwork.description %></p>
+      <% } %>
+
+      <div class="artwork-artist-card">
+        <a href="/profile/<%= artwork.artist._id %>" class="artist-link">
+          <% if (artwork.artist.avatar) { %>
+            <img src="<%= artwork.artist.avatar %>" class="artist-av" alt="<%= artwork.artist.name %>">
+          <% } else { %>
+            <span class="artist-av-initial"><%= artwork.artist.name.charAt(0).toUpperCase() %></span>
+          <% } %>
+          <div>
+            <strong><%= artwork.artist.name %></strong>
+            <% if (artwork.artist.specialty) { %><span><%= artwork.artist.specialty %></span><% } %>
+            <% if (artwork.artist.bio) { %><p><%= artwork.artist.bio %></p><% } %>
+          </div>
+        </a>
+      </div>
+
+      <div class="artwork-actions">
+        <% if (user) { %>
+          <button class="btn-like <%= artwork.likes.includes(user._id) ? 'liked' : '' %>" data-id="<%= artwork._id %>">
+            <span class="like-icon">♥</span>
+            <span class="like-count"><%= artwork.likes.length %></span>
+          </button>
+          <% if (user._id.toString() === artwork.artist._id.toString()) { %>
+            <button class="btn-delete" data-id="<%= artwork._id %>">🗑 Supprimer</button>
+          <% } %>
+        <% } else { %>
+          <a href="/auth/login" class="btn-like">♥ <%= artwork.likes.length %> J'aime</a>
+        <% } %>
+        <a href="/gallery" class="btn-back">← Retour à la galerie</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.querySelector('.btn-like')?.addEventListener('click', async function() {
+  const res = await fetch('/gallery/<%= artwork._id %>/like', { method: 'POST' });
+  const data = await res.json();
+  this.querySelector('.like-count').textContent = data.likes;
+  this.classList.toggle('liked');
+});
+
+document.querySelector('.btn-delete')?.addEventListener('click', async function() {
+  if (!confirm('Supprimer cette œuvre ?')) return;
+  await fetch('/gallery/<%= artwork._id %>', { method: 'DELETE' });
+  window.location = '/';
+});
+</script>
+
+<%- include('partials/footer') %>

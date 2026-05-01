@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="<%= typeof user !== 'undefined' && user ? user.theme : 'dark' %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title : 'ArtStudia' %> — Galerie Étudiante</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="logo">ArtStudia</a>
+    <div class="nav-links">
+      <a href="/">Accueil</a>
+      <a href="/gallery">Galerie</a>
+      <% if (user) { %>
+        <a href="/gallery/upload" class="btn-upload">+ Publier</a>
+        <a href="/profile" class="nav-avatar">
+          <% if (user.avatar) { %>
+            <img src="<%= user.avatar %>" alt="<%= user.name %>">
+          <% } else { %>
+            <span class="avatar-initials"><%= user.name.charAt(0).toUpperCase() %></span>
+          <% } %>
+        </a>
+        <a href="/auth/logout" class="btn-logout">Déconnexion</a>
+      <% } else { %>
+        <a href="/auth/login">Connexion</a>
+        <a href="/auth/register" class="btn-primary">S'inscrire</a>
+      <% } %>
+    </div>
+  </nav>
+
+  <% if (success_msg && success_msg.length > 0) { %>
+    <div class="alert alert-success"><%= success_msg %></div>
+  <% } %>
+  <% if (error_msg && error_msg.length > 0) { %>
+    <div class="alert alert-error"><%= error_msg %></div>
+  <% } %>
+  <% if (error && error.length > 0) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>

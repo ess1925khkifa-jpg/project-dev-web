@@ -1,0 +1,106 @@
+<%- include('partials/header', { title: 'Publier une œuvre' }) %>
+
+<div class="upload-page">
+  <div class="upload-box">
+    <h1>Publier une œuvre</h1>
+    <p class="upload-sub">Partagez votre création avec la communauté ArtStudia</p>
+
+    <form action="/gallery/upload" method="POST" enctype="multipart/form-data" class="upload-form" id="uploadForm">
+
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-content" id="dropContent">
+          <div class="drop-icon">🖼</div>
+          <p>Glissez votre image ici</p>
+          <span>ou</span>
+          <label class="btn-browse">
+            Parcourir les fichiers
+            <input type="file" name="image" id="imageInput" accept="image/*" required hidden>
+          </label>
+          <small>JPG, PNG, GIF, WEBP — Max 10 Mo</small>
+        </div>
+        <div class="drop-preview" id="dropPreview" style="display:none">
+          <img id="previewImg" src="" alt="Aperçu">
+          <button type="button" class="remove-img" id="removeImg">✕</button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Titre de l'œuvre *</label>
+          <input type="text" name="title" placeholder="Mon chef-d'œuvre..." required>
+        </div>
+        <div class="form-group">
+          <label>Catégorie</label>
+          <select name="category">
+            <option value="Peinture">Peinture</option>
+            <option value="Dessin">Dessin</option>
+            <option value="Sculpture">Sculpture</option>
+            <option value="Photographie">Photographie</option>
+            <option value="Art Numérique">Art Numérique</option>
+            <option value="Illustration">Illustration</option>
+            <option value="Autre" selected>Autre</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Description <span class="form-hint">(optionnelle)</span></label>
+        <textarea name="description" rows="4" maxlength="500" placeholder="Décrivez votre œuvre, votre inspiration, votre technique..."></textarea>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">
+        <span class="btn-text">🚀 Publier l'œuvre</span>
+        <span class="btn-loading" style="display:none">Publication en cours...</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+const input = document.getElementById('imageInput');
+const dropZone = document.getElementById('dropZone');
+const dropContent = document.getElementById('dropContent');
+const dropPreview = document.getElementById('dropPreview');
+const previewImg = document.getElementById('previewImg');
+const removeImg = document.getElementById('removeImg');
+
+function showPreview(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    previewImg.src = e.target.result;
+    dropContent.style.display = 'none';
+    dropPreview.style.display = 'flex';
+  };
+  reader.readAsDataURL(file);
+}
+
+input.addEventListener('change', () => showPreview(input.files[0]));
+
+removeImg.addEventListener('click', () => {
+  input.value = '';
+  dropContent.style.display = 'flex';
+  dropPreview.style.display = 'none';
+});
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    input.files = dt.files;
+    showPreview(file);
+  }
+});
+
+document.getElementById('uploadForm').addEventListener('submit', () => {
+  document.querySelector('.btn-text').style.display = 'none';
+  document.querySelector('.btn-loading').style.display = 'inline';
+});
+</script>
+
+<%- include('partials/footer') %>

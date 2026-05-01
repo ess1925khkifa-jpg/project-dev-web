@@ -1,0 +1,221 @@
+<%- include('partials/header', { title: 'Paramètres' }) %>
+
+<div class="settings-page">
+  <div class="settings-sidebar">
+    <h2>Paramètres</h2>
+    <nav class="settings-nav">
+      <a href="#profile" class="s-nav-link active" data-tab="profile">👤 Profil</a>
+      <a href="#theme" class="s-nav-link" data-tab="theme">🎨 Thème</a>
+      <a href="#security" class="s-nav-link" data-tab="security">🔒 Sécurité</a>
+    </nav>
+    <a href="/profile" class="btn-back-profile">← Retour au profil</a>
+  </div>
+
+  <div class="settings-content">
+
+    <!-- PROFILE TAB -->
+    <div class="settings-tab active" id="tab-profile">
+      <h3>Informations du profil</h3>
+      <form action="/profile/settings/edit" method="POST" enctype="multipart/form-data" class="settings-form">
+
+        <div class="avatar-edit">
+          <div class="avatar-preview" id="avatarPreview">
+            <% if (user.avatar) { %>
+              <img src="<%= user.avatar %>" id="avatarImg" alt="Avatar">
+            <% } else { %>
+              <div class="avatar-placeholder" id="avatarImg"><%= user.name.charAt(0).toUpperCase() %></div>
+            <% } %>
+          </div>
+          <label class="btn-change-avatar">
+            Changer la photo
+            <input type="file" name="avatar" accept="image/*" id="avatarInput" hidden>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nom complet</label>
+            <input type="text" name="name" value="<%= user.name %>" required>
+          </div>
+          <div class="form-group">
+            <label>Spécialité artistique</label>
+            <input type="text" name="specialty" value="<%= user.specialty || '' %>" placeholder="Peinture, Illustration...">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Biographie <span class="form-hint">(max 300 caractères)</span></label>
+          <textarea name="bio" maxlength="300" rows="4" placeholder="Parlez-nous de vous et de votre art..."><%= user.bio || '' %></textarea>
+          <div class="char-counter"><span id="bioCount"><%= (user.bio || '').length %></span>/300</div>
+        </div>
+
+        <h4 class="sub-section">Réseaux sociaux</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Instagram <span class="form-hint">@username</span></label>
+            <input type="text" name="instagram" value="<%= user.socialLinks.instagram || '' %>" placeholder="monpseudo">
+          </div>
+          <div class="form-group">
+            <label>Twitter <span class="form-hint">@username</span></label>
+            <input type="text" name="twitter" value="<%= user.socialLinks.twitter || '' %>" placeholder="monpseudo">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Site personnel</label>
+          <input type="url" name="website" value="<%= user.socialLinks.website || '' %>" placeholder="https://monsite.com">
+        </div>
+
+        <!-- Hidden theme field to preserve current theme -->
+        <input type="hidden" name="theme" id="hiddenTheme" value="<%= user.theme %>">
+
+        <button type="submit" class="btn-save">Sauvegarder le profil</button>
+      </form>
+    </div>
+
+    <!-- THEME TAB -->
+    <div class="settings-tab" id="tab-theme">
+      <h3>Choisir votre thème</h3>
+      <p class="settings-desc">Personnalisez l'apparence de votre espace ArtStudia.</p>
+
+      <div class="theme-grid">
+        <label class="theme-card <%= user.theme === 'dark' ? 'selected' : '' %>">
+          <input type="radio" name="themeChoice" value="dark" <%= user.theme === 'dark' ? 'checked' : '' %>>
+          <div class="theme-preview theme-dark-prev">
+            <div class="prev-nav"></div>
+            <div class="prev-card"></div>
+            <div class="prev-card"></div>
+          </div>
+          <span>Nuit Profonde</span>
+        </label>
+
+        <label class="theme-card <%= user.theme === 'light' ? 'selected' : '' %>">
+          <input type="radio" name="themeChoice" value="light" <%= user.theme === 'light' ? 'checked' : '' %>>
+          <div class="theme-preview theme-light-prev">
+            <div class="prev-nav"></div>
+            <div class="prev-card"></div>
+            <div class="prev-card"></div>
+          </div>
+          <span>Lumière Blanche</span>
+        </label>
+
+        <label class="theme-card <%= user.theme === 'ocean' ? 'selected' : '' %>">
+          <input type="radio" name="themeChoice" value="ocean" <%= user.theme === 'ocean' ? 'checked' : '' %>>
+          <div class="theme-preview theme-ocean-prev">
+            <div class="prev-nav"></div>
+            <div class="prev-card"></div>
+            <div class="prev-card"></div>
+          </div>
+          <span>Océan</span>
+        </label>
+
+        <label class="theme-card <%= user.theme === 'forest' ? 'selected' : '' %>">
+          <input type="radio" name="themeChoice" value="forest" <%= user.theme === 'forest' ? 'checked' : '' %>>
+          <div class="theme-preview theme-forest-prev">
+            <div class="prev-nav"></div>
+            <div class="prev-card"></div>
+            <div class="prev-card"></div>
+          </div>
+          <span>Forêt</span>
+        </label>
+
+        <label class="theme-card <%= user.theme === 'sunset' ? 'selected' : '' %>">
+          <input type="radio" name="themeChoice" value="sunset" <%= user.theme === 'sunset' ? 'checked' : '' %>>
+          <div class="theme-preview theme-sunset-prev">
+            <div class="prev-nav"></div>
+            <div class="prev-card"></div>
+            <div class="prev-card"></div>
+          </div>
+          <span>Coucher de soleil</span>
+        </label>
+      </div>
+
+      <form action="/profile/settings/edit" method="POST" id="themeForm">
+        <input type="hidden" name="name" value="<%= user.name %>">
+        <input type="hidden" name="bio" value="<%= user.bio || '' %>">
+        <input type="hidden" name="specialty" value="<%= user.specialty || '' %>">
+        <input type="hidden" name="instagram" value="<%= user.socialLinks.instagram || '' %>">
+        <input type="hidden" name="twitter" value="<%= user.socialLinks.twitter || '' %>">
+        <input type="hidden" name="website" value="<%= user.socialLinks.website || '' %>">
+        <input type="hidden" name="theme" id="themeFormInput" value="<%= user.theme %>">
+        <button type="submit" class="btn-save">Appliquer le thème</button>
+      </form>
+    </div>
+
+    <!-- SECURITY TAB -->
+    <div class="settings-tab" id="tab-security">
+      <h3>Sécurité</h3>
+      <div class="security-info">
+        <div class="security-email">
+          <label>Adresse e-mail</label>
+          <div class="email-display"><%= user.email %></div>
+        </div>
+      </div>
+
+      <h4 class="sub-section">Changer le mot de passe</h4>
+      <form action="/profile/settings/password" method="POST" class="settings-form">
+        <div class="form-group">
+          <label>Mot de passe actuel</label>
+          <input type="password" name="currentPassword" placeholder="••••••••" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nouveau mot de passe</label>
+            <input type="password" name="newPassword" placeholder="Min. 6 caractères" required>
+          </div>
+          <div class="form-group">
+            <label>Confirmer le nouveau mot de passe</label>
+            <input type="password" name="confirmPassword" placeholder="Répétez le mot de passe" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-save btn-danger">Changer le mot de passe</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+// Tab navigation
+document.querySelectorAll('.s-nav-link').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    const tab = link.dataset.tab;
+    document.querySelectorAll('.s-nav-link').forEach(l => l.classList.remove('active'));
+    document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+    link.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+  });
+});
+
+// Bio character counter
+const bioArea = document.querySelector('textarea[name="bio"]');
+const bioCount = document.getElementById('bioCount');
+if (bioArea) {
+  bioArea.addEventListener('input', () => { bioCount.textContent = bioArea.value.length; });
+}
+
+// Avatar preview
+document.getElementById('avatarInput')?.addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const preview = document.getElementById('avatarPreview');
+    preview.innerHTML = `<img src="${e.target.result}" id="avatarImg" alt="Avatar">`;
+  };
+  reader.readAsDataURL(file);
+});
+
+// Theme selection
+document.querySelectorAll('input[name="themeChoice"]').forEach(radio => {
+  radio.addEventListener('change', function() {
+    document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('selected'));
+    this.closest('.theme-card').classList.add('selected');
+    document.getElementById('themeFormInput').value = this.value;
+    document.getElementById('hiddenTheme').value = this.value;
+    // Live preview
+    document.documentElement.setAttribute('data-theme', this.value);
+  });
+});
+</script>
+
+<%- include('partials/footer') %>

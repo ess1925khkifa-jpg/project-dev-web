@@ -1,0 +1,81 @@
+<%- include('partials/header', { title: 'Accueil' }) %>
+
+  <section class="hero">
+    <div class="hero-text">
+      <p class="hero-tag">Bienvenue sur ArtStudia</p>
+      <h1>Où les artistes<br><em>étudiants</em><br>s'expriment</h1>
+      <p class="hero-sub">Découvrez les créations de vos camarades, partagez votre art et inspirez-vous mutuellement.
+      </p>
+      <div class="hero-actions">
+        <% if (!user) { %>
+          <a href="/auth/register" class="btn-hero">Rejoindre la galerie</a>
+          <a href="/gallery" class="btn-hero-outline">Explorer les œuvres</a>
+          <% } else { %>
+            <a href="/gallery/upload" class="btn-hero">Publier une œuvre</a>
+            <a href="/gallery" class="btn-hero-outline">Voir la galerie</a>
+            <% } %>
+      </div>
+    </div>
+    <div class="hero-decoration">
+      <div class="hero-frame"></div>
+      <div class="hero-dot dot1"></div>
+      <div class="hero-dot dot2"></div>
+      <div class="hero-dot dot3"></div>
+    </div>
+  </section>
+
+  <section class="section-latest">
+    <div class="section-header">
+      <h2>Œuvres récentes</h2>
+      <a href="/gallery" class="see-all">Voir tout →</a>
+    </div>
+
+    <% if (artworks.length===0) { %>
+      <div class="empty-state">
+        <div class="empty-icon">🎨</div>
+        <p>Aucune œuvre publiée pour l'instant.</p>
+        <% if (user) { %>
+          <a href="/gallery/upload" class="btn-primary">Soyez le premier !</a>
+          <% } %>
+      </div>
+      <% } else { %>
+        <div class="masonry-grid">
+          <% artworks.forEach(art=> { %>
+            <div class="art-card" onclick="window.location='/gallery/<%= art._id %>'">
+              <div class="art-img-wrap">
+                <img src="<%= art.image %>" alt="<%= art.title %>" loading="lazy">
+                <div class="art-overlay">
+                  <span class="art-cat">
+                    <%= art.category %>
+                  </span>
+                  <span class="art-likes">♥ <%= art.likes.length %></span>
+                </div>
+              </div>
+              <div class="art-info">
+                <h3>
+                  <%= art.title %>
+                </h3>
+                <a href="/profile/<%= art.artist._id %>" class="art-artist" onclick="event.stopPropagation()">
+                  <% if (art.artist.avatar) { %>
+                    <img src="<%= art.artist.avatar %>" alt="<%= art.artist.name %>">
+                    <% } else { %>
+                      <span class="mini-avatar">
+                        <%= art.artist.name.charAt(0).toUpperCase() %>
+                      </span>
+                      <% } %>
+                        <span>
+                          <%= art.artist.name %>
+                        </span>
+                        <% if (art.artist.specialty) { %><em>
+                            <%= art.artist.specialty %>
+                          </em>
+                          <% } %>
+                </a>
+              </div>
+            </div>
+            <% }) %>
+        </div>
+        <% } %>
+  </section>
+
+  <%- include('partials/footer') %>
